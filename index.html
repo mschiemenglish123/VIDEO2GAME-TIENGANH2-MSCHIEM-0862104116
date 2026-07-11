@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Action Genius Quest - Học tiếng Anh lớp 2</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+    
+    <!-- React & Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#123C69',
+                        secondary: '#F5B700',
+                        accent: '#D81159',
+                        bglight: '#F8FAFF',
+                        darkbg: '#0F172A',
+                        darkcard: '#1E293B',
+                    },
+                    fontFamily: {
+                        'nunito': ['Nunito', 'sans-serif'],
+                        'baloo': ['"Baloo 2"', 'cursive'],
+                        'quicksand': ['Quicksand', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                        'pop-in': 'popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        },
+                        popIn: {
+                            '0%': { transform: 'scale(0.8)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F8FAFF;
+            color: #123C69;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #0F172A;
+                color: #F8FAFF;
+            }
+        }
+        
+        .park-bg {
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.4) 0%, transparent 20%);
+        }
+        
+        .card-flip {
+            perspective: 1000px;
+        }
+        .card-flip-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-flip.flipped .card-flip-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        
+        /* Hide scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .btn-press {
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .btn-press:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 0 transparent !important;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        @media (prefers-color-scheme: dark) {
+            .glass-panel {
+                background: rgba(30, 41, 59, 0.8);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // ==========================================
+        // DATA SETS
+        // ==========================================
+        
+        const VOCABULARY = [
+            { id: 'v1', word: 'kite', ipa: '/kaɪt/', type: 'noun', vn: 'con diều', emoji: '🪁', example: "He's flying a kite.", exampleVN: "Cậu ấy đang thả diều." },
+            { id: 'v2', word: 'bike', ipa: '/baɪk/', type: 'noun', vn: 'xe đạp', emoji: '🚲', example: "She's riding a bike.", exampleVN: "Cô ấy đang đi xe đạp." },
+            { id: 'v3', word: 'kitten', ipa: '/ˈkɪt.ən/', type: 'noun', vn: 'mèo con', emoji: '🐱', example: "She's playing with a kitten.", exampleVN: "Cô ấy đang chơi với một con mèo con." },
+            { id: 'v4', word: 'flying a kite', ipa: '/ˈflaɪ.ɪŋ ə kaɪt/', type: 'phrase', vn: 'thả diều', emoji: '👦🪁', example: "He's flying a kite.", exampleVN: "Cậu ấy đang thả diều." },
+            { id: 'v5', word: 'riding a bike', ipa: '/ˈraɪ.dɪŋ ə baɪk/', type: 'phrase', vn: 'đi xe đạp', emoji: '👧🚲', example: "She's riding a bike.", exampleVN: "Cô ấy đang đi xe đạp." },
+            { id: 'v6', word: 'playing with a kitten', ipa: '/ˈpleɪ.ɪŋ wɪð ə ˈkɪt.ən/', type: 'phrase', vn: 'chơi với mèo con', emoji: '👧🐱', example: "She's playing with a kitten.", exampleVN: "Cô ấy đang chơi với một con mèo con." },
+        ];
+
+        const SENTENCES = [
+            { text: "He's flying a kite.", parts: ["He's", "flying", "a", "kite"], vn: "Cậu ấy đang thả diều.", emoji: "👦🪁", subject: "He's" },
+            { text: "She's riding a bike.", parts: ["She's", "riding", "a", "bike"], vn: "Cô ấy đang đi xe đạp.", emoji: "👧🚲", subject: "She's" },
+            { text: "She's playing with a kitten.", parts: ["She's", "playing", "with", "a", "kitten"], vn: "Cô ấy đang chơi với mèo con.", emoji: "👧🐱", subject: "She's" },
+            { text: "He's riding a bike.", parts: ["He's", "riding", "a", "bike"], vn: "Cậu ấy đang đi xe đạp.", emoji: "👦🚲", subject: "He's" },
+            { text: "He's playing with a kitten.", parts: ["He's", "playing", "with", "a", "kitten"], vn: "Cậu ấy đang chơi với mèo con.", emoji: "👦🐱", subject: "He's" }
+        ];
+
+        // Generator for Game Data to ensure enough questions
+        const generateQuestions = () => {
+            const getRand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+            const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+            const qGame1 = []; // Picture Explorer
+            const qGame2 = []; // Listening Hero
+            const qGame3 = []; // Sentence Builder
+            const qGame4 = []; // AI Speaking
+            
+            // Generate Game 1 & 2 & 4
+            VOCABULARY.forEach(item => {
+                // Game 1
+                let options1 = shuffle([item.word, ...shuffle(VOCABULARY.filter(v => v.word !== item.word).map(v => v.word)).slice(0, 2)]);
+                qGame1.push({
+                    type: 'image-choice',
+                    image: item.emoji,
+                    question: 'What is it?',
+                    options: options1,
+                    answer: item.word,
+                    explanationEN: `This picture shows a ${item.word}.`,
+                    explanationVN: `Đây là hình ${item.vn}.`,
+                    translationVN: `Nó là ${item.vn}.`
+                });
+
+                // Game 2
+                let options2 = shuffle([item.emoji, ...shuffle(VOCABULARY.filter(v => v.emoji !== item.emoji).map(v => v.emoji)).slice(0, 2)]);
+                qGame2.push({
+                    type: 'audio-choice',
+                    audio: item.word,
+                    question: 'Listen and choose:',
+                    options: options2,
+                    answer: item.emoji,
+                    explanationEN: `The word is ${item.word}.`,
+                    explanationVN: `Từ được đọc là ${item.word} (${item.vn}).`,
+                    translationVN: `Nghe và chọn.`
+                });
+            });
+
+            SENTENCES.forEach(s => {
+                // Game 3
+                qGame3.push({
+                    type: 'sentence-builder',
+                    words: shuffle([...s.parts]),
+                    answer: s.text,
+                    question: 'Build the sentence:',
+                    image: s.emoji,
+                    explanationEN: `The correct sentence is: ${s.text}`,
+                    explanationVN: `Câu đúng là: ${s.text}`,
+                    translationVN: s.vn
+                });
+
+                // Game 4
+                qGame4.push({
+                    type: 'speaking',
+                    image: s.emoji,
+                    question: s.subject === "He's" ? 'What is he doing?' : 'What is she doing?',
+                    answer: s.text,
+                    explanationEN: `You should say: ${s.text}`,
+                    explanationVN: `Bạn cần nói: ${s.text}`,
+                    translationVN: s.vn
+                });
+            });
+
+            // Duplicate/mix to reach ~15 questions per game
+            const expandArray = (arr, targetLength) => {
+                let res = [...arr];
+                while(res.length < targetLength) {
+                    res.push(getRand(arr));
+                }
+                return shuffle(res);
+            };
+
+            const g1 = expandArray(qGame1, 15);
+            const g2 = expandArray(qGame2, 15);
+            const g3 = expandArray(qGame3, 15);
+            const g4 = expandArray(qGame4, 15);
+
+            // Game 5: Super Challenge (Mix of all)
+            const g5 = shuffle([...g1.slice(0, 5), ...g2.slice(0, 5), ...g3.slice(0, 5), ...g4.slice(0, 5)]);
+
+            return { 1: g1, 2: g2, 3: g3, 4: g4, 5: g5 };
+        };
+
+        const GAMES_DATA = generateQuestions();
+
+        // ==========================================
+        // UTILITY HOOKS
+        // ==========================================
+        
+        // Cải tiến hệ thống phát âm để lấy giọng UK chuẩn và rõ ràng
+        const useSpeech = () => {
+            const [availableVoices, setAvailableVoices] = useState([]);
+
+            useEffect(() => {
+                const loadVoices = () => {
+                    const voices = window.speechSynthesis.getVoices();
+                    if(voices.length > 0) setAvailableVoices(voices);
+                };
+                
+                if ('speechSynthesis' in window) {
+                    loadVoices();
+                    window.speechSynthesis.onvoiceschanged = loadVoices;
+                }
+            }, []);
+
+            const speak = (text) => {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel(); // Cancel any ongoing speech
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    
+                    utterance.lang = 'en-GB';
+                    utterance.rate = 0.85; // Tăng nhẹ để giọng không bị rè/chậm quá
+                    utterance.pitch = 1;
+
+                    if (availableVoices.length > 0) {
+                        // Lọc các giọng Anh-Anh
+                        const ukVoices = availableVoices.filter(v => v.lang === 'en-GB' || v.lang === 'en-UK');
+                        
+                        if(ukVoices.length > 0) {
+                            // Ưu tiên giọng Google, Premium hoặc giọng nữ tự nhiên
+                            let selectedVoice = ukVoices.find(v => v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Natural')) || ukVoices[0];
+                            utterance.voice = selectedVoice;
+                        }
+                    }
+
+                    window.speechSynthesis.speak(utterance);
+                }
+            };
+            return { speak };
+        };
+
+        const useSpeechRecognition = () => {
+            const [isListening, setIsListening] = useState(false);
+            const [transcript, setTranscript] = useState('');
+
+            const listen = (onResult) => {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    alert("Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Vui lòng sử dụng Google Chrome hoặc Microsoft Edge.");
+                    return;
+                }
+
+                const recognition = new SpeechRecognition();
+                recognition.lang = 'en-US'; // Use US/UK english for recognition
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+
+                recognition.onstart = () => setIsListening(true);
+                
+                recognition.onresult = (event) => {
+                    const result = event.results[0][0].transcript;
+                    setTranscript(result);
+                    if(onResult) onResult(result);
+                };
+
+                recognition.onerror = (event) => {
+                    console.error("Speech recognition error", event.error);
+                    setIsListening(false);
+                    if(onResult) onResult(""); // Trigger fail state
+                };
+
+                recognition.onend = () => setIsListening(false);
+
+                recognition.start();
+            };
+
+            return { isListening, transcript, listen };
+        };
+
+        // ==========================================
+        // COMPONENTS
+        // ==========================================
+
+        const Button = ({ children, onClick, variant = 'primary', className = '', icon, disabled }) => {
+            const baseStyle = "font-baloo font-bold text-xl px-6 py-3 rounded-2xl shadow-[0_6px_0_0] transition-all flex items-center justify-center gap-2 btn-press cursor-pointer";
+            const variants = {
+                primary: "bg-primary text-white shadow-blue-900 hover:bg-blue-800",
+                secondary: "bg-secondary text-primary shadow-yellow-700 hover:bg-yellow-400",
+                accent: "bg-accent text-white shadow-rose-900 hover:bg-rose-600",
+                white: "bg-white text-primary shadow-gray-300 hover:bg-gray-50 border-2 border-gray-100",
+                ghost: "bg-transparent text-primary hover:bg-gray-100 shadow-none btn-press-none"
+            };
+            
+            const disabledStyle = disabled ? "opacity-50 cursor-not-allowed shadow-none transform-none hover:bg-current" : "";
+
+            return (
+                <button 
+                    onClick={disabled ? null : onClick} 
+                    className={`${baseStyle} ${variants[variant]} ${className} ${disabledStyle}`}
+                    disabled={disabled}
+                >
+                    {icon && <span className="text-2xl">{icon}</span>}
+                    {children}
+                </button>
+            );
+        };
+
+        const IconBtn = ({ icon, onClick, colorClass = "text-primary bg-blue-100 hover:bg-blue-200" }) => (
+            <button onClick={onClick} className={`p-3 rounded-full transition-colors ${colorClass} btn-press`}>
+                <span className="text-2xl">{icon}</span>
+            </button>
+        );
+
+        // --- SCREEN COMPONENTS ---
+
+        const SummaryScreen = ({ onNavigate }) => {
+            const { speak } = useSpeech();
+
+            return (
+                <div className="flex flex-col items-center min-h-screen p-6 animate-pop-in pb-20">
+                    <div className="w-full max-w-5xl flex justify-between items-center mb-8">
+                        <Button variant="white" icon="🏠" onClick={() => onNavigate('HOME')}>Home</Button>
+                        <h2 className="text-3xl md:text-4xl font-baloo font-bold text-primary dark:text-secondary text-center text-shadow">
+                            📖 LESSON SUMMARY
+                        </h2>
+                        <div className="w-24 hidden md:block"></div>
+                    </div>
+
+                    <div className="w-full max-w-5xl glass-panel bg-white/80 dark:bg-slate-800/80 rounded-3xl p-6 md:p-8 shadow-xl">
+                        <h3 className="text-2xl font-baloo font-bold text-accent mb-6 flex items-center gap-2 border-b-2 border-rose-100 pb-2">
+                            <span>📚</span> VOCABULARY (Từ vựng)
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
+                            {VOCABULARY.map(v => (
+                                <div key={v.id} className="bg-white dark:bg-slate-700 p-4 rounded-2xl shadow-sm border border-blue-50 dark:border-slate-600 flex items-center gap-4 hover:shadow-md transition-shadow">
+                                    <div className="text-4xl bg-blue-50 dark:bg-slate-600 p-3 rounded-xl w-16 h-16 flex items-center justify-center">{v.emoji}</div>
+                                    <div className="flex-1">
+                                        <div className="font-bold text-xl text-primary dark:text-white leading-tight">{v.word}</div>
+                                        <div className="text-gray-500 dark:text-gray-300 text-sm">{v.vn}</div>
+                                    </div>
+                                    <IconBtn icon="🔊" onClick={() => speak(v.word)} />
+                                </div>
+                            ))}
+                        </div>
+
+                        <h3 className="text-2xl font-baloo font-bold text-secondary mb-6 flex items-center gap-2 border-b-2 border-yellow-100 pb-2">
+                            <span>💬</span> SENTENCES (Mẫu câu)
+                        </h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            {SENTENCES.map((s, i) => (
+                                <div key={i} className="bg-white dark:bg-slate-700 p-5 rounded-2xl shadow-sm border border-yellow-50 dark:border-slate-600 flex items-center gap-4 hover:shadow-md transition-shadow">
+                                    <div className="text-5xl bg-yellow-50 dark:bg-slate-600 p-3 rounded-xl min-w-[80px] h-[80px] flex items-center justify-center">{s.emoji}</div>
+                                    <div className="flex-1">
+                                        <div className="font-bold text-xl text-primary dark:text-white leading-tight mb-1">{s.text}</div>
+                                        <div className="text-gray-500 dark:text-gray-300 text-sm">{s.vn}</div>
+                                    </div>
+                                    <IconBtn icon="🔊" onClick={() => speak(s.text)} colorClass="text-secondary bg-yellow-100 hover:bg-yellow-200" />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const HomeScreen = ({ onNavigate }) => {
+            const { speak } = useSpeech();
+            
+            useEffect(() => {
+                // Greeting on load
+                setTimeout(() => speak("Hello! Let's learn today's actions!"), 500);
+            }, []);
+
+            return (
+                <div className="flex flex-col items-center justify-center min-h-screen p-6 animate-pop-in">
+                    <div className="text-center mb-8">
+                        <div className="flex justify-center items-center gap-4 mb-4">
+                            <span className="text-5xl animate-float">🪁</span>
+                            <h1 className="text-4xl md:text-6xl font-baloo font-extrabold text-primary dark:text-secondary uppercase tracking-wider text-shadow">
+                                Action Genius Quest
+                            </h1>
+                            <span className="text-5xl animate-float" style={{animationDelay: '1s'}}>🚲</span>
+                        </div>
+                        <h2 className="text-2xl font-quicksand font-bold text-accent">Fun Actions with K</h2>
+                    </div>
+
+                    <div className="flex flex-col md:flex-row items-center gap-8 bg-white dark:bg-darkcard p-8 rounded-3xl shadow-xl max-w-4xl w-full relative overflow-hidden glass-panel">
+                        {/* Robot Avatar */}
+                        <div className="relative group cursor-pointer" onClick={() => speak("Hello! Let's learn today's actions!")}>
+                            <div className="w-32 h-32 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center border-4 border-primary text-6xl animate-bounce-slow hover:bg-blue-200 transition-colors">
+                                🤖
+                            </div>
+                            <div className="absolute -top-4 -right-4 bg-white dark:bg-slate-700 text-sm font-bold px-3 py-1 rounded-2xl shadow-md border-2 border-primary animate-wiggle">
+                                Click me!
+                            </div>
+                        </div>
+
+                        <div className="flex-1 text-center md:text-left">
+                            <h3 className="text-3xl font-baloo text-primary dark:text-white mb-2">Hello!</h3>
+                            <p className="text-xl font-quicksand text-gray-600 dark:text-gray-300 mb-6">Let's learn today's actions with AI Robot!</p>
+                            
+                            <div className="grid grid-cols-2 gap-4 mb-8">
+                                <div className="bg-blue-50 dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-blue-100 dark:border-slate-700">
+                                    <h4 className="font-bold text-lg mb-2 text-primary dark:text-blue-300">Today's Words</h4>
+                                    <ul className="text-left space-y-1 text-gray-700 dark:text-gray-200">
+                                        <li>🪁 kite</li>
+                                        <li>🚲 bike</li>
+                                        <li>🐱 kitten</li>
+                                    </ul>
+                                </div>
+                                <div className="bg-yellow-50 dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-yellow-100 dark:border-slate-700">
+                                    <h4 className="font-bold text-lg mb-2 text-secondary">Actions</h4>
+                                    <ul className="text-left space-y-1 text-gray-700 dark:text-gray-200">
+                                        <li>👦 flying a kite</li>
+                                        <li>👧 riding a bike</li>
+                                        <li>🐱 playing with a kitten</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
+                                <Button variant="primary" icon="🚀" onClick={() => onNavigate('FLASHCARDS')} className="text-xl px-6 py-4">
+                                    START LEARNING
+                                </Button>
+                                <Button variant="secondary" icon="📖" onClick={() => onNavigate('SUMMARY')} className="text-xl px-6 py-4">
+                                    LESSON SUMMARY
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const FlashcardScreen = ({ onNavigate }) => {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [isFlipped, setIsFlipped] = useState(false);
+            const { speak } = useSpeech();
+            const { listen, isListening } = useSpeechRecognition();
+            const [score, setScore] = useState(null);
+
+            const card = VOCABULARY[currentIndex];
+
+            const handleNext = () => {
+                setIsFlipped(false);
+                setScore(null);
+                setTimeout(() => {
+                    setCurrentIndex((prev) => (prev + 1) % VOCABULARY.length);
+                }, 150);
+            };
+
+            const handlePrev = () => {
+                setIsFlipped(false);
+                setScore(null);
+                setTimeout(() => {
+                    setCurrentIndex((prev) => (prev - 1 + VOCABULARY.length) % VOCABULARY.length);
+                }, 150);
+            };
+
+            const handleSpeakTest = (e) => {
+                e.stopPropagation();
+                listen((transcript) => {
+                    const cleanExpected = card.word.toLowerCase().replace(/[^a-z0-9 ]/g, '');
+                    const cleanTranscript = transcript.toLowerCase().replace(/[^a-z0-9 ]/g, '');
+                    
+                    if (cleanTranscript.includes(cleanExpected) || cleanExpected.includes(cleanTranscript)) {
+                        setScore({ stars: 5, msg: "Excellent!" });
+                        speak("Excellent!");
+                    } else if (cleanTranscript.length > 0) {
+                        setScore({ stars: 2, msg: "Try again!" });
+                        speak("Try again!");
+                    } else {
+                         setScore({ stars: 0, msg: "Couldn't hear you." });
+                    }
+                });
+            };
+
+            return (
+                <div className="flex flex-col items-center justify-center min-h-screen p-4 animate-pop-in">
+                    <div className="w-full max-w-4xl flex justify-between items-center mb-6">
+                        <Button variant="white" icon="🏠" onClick={() => onNavigate('HOME')}>Home</Button>
+                        <h2 className="text-3xl font-baloo font-bold text-primary dark:text-white flex items-center gap-2">
+                            <span>📚</span> MAGIC ACTION CARDS
+                        </h2>
+                        <Button variant="secondary" icon="🎮" onClick={() => onNavigate('GAME_MENU')}>Games</Button>
+                    </div>
+
+                    {/* Progress */}
+                    <div className="flex gap-2 mb-8">
+                        {VOCABULARY.map((_, idx) => (
+                            <div key={idx} className={`w-3 h-3 rounded-full transition-all ${idx === currentIndex ? 'bg-accent w-8' : 'bg-gray-300 dark:bg-gray-600'}`}></div>
+                        ))}
+                    </div>
+
+                    {/* Flashcard */}
+                    <div 
+                        className={`w-full max-w-md aspect-[3/4] card-flip cursor-pointer mb-8 ${isFlipped ? 'flipped' : ''}`}
+                        onClick={() => setIsFlipped(!isFlipped)}
+                    >
+                        <div className="card-flip-inner w-full h-full relative">
+                            {/* Front */}
+                            <div className="card-front bg-white dark:bg-darkcard rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 border-4 border-blue-100 dark:border-slate-700">
+                                <div className="text-9xl mb-6">{card.emoji}</div>
+                                <h3 className="text-5xl font-baloo font-bold text-primary dark:text-white mb-8 text-center">{card.word}</h3>
+                                <div className="flex gap-4" onClick={e => e.stopPropagation()}>
+                                    <Button variant="primary" icon="🔊" onClick={() => speak(card.word)}>Listen</Button>
+                                </div>
+                            </div>
+                            
+                            {/* Back */}
+                            <div className="card-back bg-blue-50 dark:bg-slate-800 rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 border-4 border-blue-200 dark:border-slate-600">
+                                <h3 className="text-4xl font-baloo font-bold text-primary dark:text-blue-300 mb-2">{card.word}</h3>
+                                <p className="text-xl text-gray-500 dark:text-gray-400 font-mono mb-2">{card.ipa}</p>
+                                <p className="text-2xl font-quicksand font-bold text-accent mb-6">{card.vn}</p>
+                                
+                                <div className="w-full bg-white dark:bg-slate-700 p-4 rounded-xl mb-6 text-center shadow-inner">
+                                    <p className="text-lg font-bold text-primary dark:text-white mb-1">Example</p>
+                                    <p className="text-xl mb-1">{card.example}</p>
+                                    <p className="text-md text-gray-500 dark:text-gray-300 italic">({card.exampleVN})</p>
+                                    <button onClick={(e) => { e.stopPropagation(); speak(card.example); }} className="mt-2 text-accent hover:text-rose-700 font-bold bg-rose-50 px-4 py-2 rounded-xl">
+                                        🔊 Nghe câu
+                                    </button>
+                                </div>
+
+                                <div className="flex flex-col items-center gap-2" onClick={e => e.stopPropagation()}>
+                                    <Button variant={isListening ? "accent" : "secondary"} icon="🎤" onClick={handleSpeakTest}>
+                                        {isListening ? "Listening..." : "Speak"}
+                                    </Button>
+                                    {score && (
+                                        <div className="text-center animate-pop-in">
+                                            <div className="text-yellow-400 text-2xl drop-shadow-md">
+                                                {'★'.repeat(score.stars)}{'☆'.repeat(5 - score.stars)}
+                                            </div>
+                                            <p className={`font-bold ${score.stars > 3 ? 'text-green-500' : 'text-red-500'}`}>{score.msg}</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-8">
+                        <IconBtn icon="⬅️" onClick={handlePrev} />
+                        <span className="text-gray-400 font-bold self-center bg-white dark:bg-slate-700 px-4 py-1 rounded-full text-sm shadow-sm">Tap card to flip</span>
+                        <IconBtn icon="➡️" onClick={handleNext} />
+                    </div>
+                </div>
+            );
+        };
+
+        const GameMenuScreen = ({ onNavigate }) => {
+            const games = [
+                { id: 1, title: 'Picture Explorer', icon: '🧠', color: 'bg-green-100', text: 'text-green-700', desc: 'Nhìn hình & Chọn từ' },
+                { id: 2, title: 'Listening Hero', icon: '👂', color: 'bg-blue-100', text: 'text-blue-700', desc: 'Nghe & Chọn hình' },
+                { id: 3, title: 'Sentence Builder', icon: '🧩', color: 'bg-purple-100', text: 'text-purple-700', desc: 'Xếp từ thành câu' },
+                { id: 4, title: 'AI Speaking', icon: '🎤', color: 'bg-rose-100', text: 'text-rose-700', desc: 'Luyện nói với Robot' },
+                { id: 5, title: 'Super Genius Challenge', icon: '🏆', color: 'bg-yellow-100', text: 'text-yellow-700', desc: 'Thử thách tổng hợp' },
+            ];
+
+            return (
+                <div className="flex flex-col items-center min-h-screen p-6 animate-pop-in">
+                    <div className="w-full max-w-5xl flex justify-between items-center mb-8">
+                        <Button variant="white" icon="🏠" onClick={() => onNavigate('HOME')}>Home</Button>
+                        <h2 className="text-4xl font-baloo font-bold text-primary dark:text-secondary text-center text-shadow">
+                            🎮 GAME MENU
+                        </h2>
+                        <div className="w-24"></div> {/* Spacer for centering */}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-5xl">
+                        {games.map(game => (
+                            <div 
+                                key={game.id}
+                                onClick={() => onNavigate(`GAME_${game.id}`)}
+                                className={`rounded-3xl p-6 cursor-pointer transform transition-all hover:scale-105 hover:-translate-y-2 shadow-lg border-4 border-transparent hover:border-white ${game.color} dark:bg-slate-800 glass-panel flex flex-col items-center text-center`}
+                            >
+                                <span className="text-6xl mb-4 animate-bounce-slow">{game.icon}</span>
+                                <h3 className={`text-2xl font-baloo font-bold mb-2 ${game.text} dark:text-white`}>{game.title}</h3>
+                                <p className="text-gray-600 dark:text-gray-300 font-quicksand font-bold">{game.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- UNIFIED QUIZ ENGINE ---
+
+        const QuizEngine = ({ gameId, onBack, onComplete }) => {
+            const questions = GAMES_DATA[gameId];
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [feedback, setFeedback] = useState(null); // { isCorrect: boolean, msg: string }
+            const { speak } = useSpeech();
+            const { listen, isListening } = useSpeechRecognition();
+
+            // Stats tracking
+            const [stats, setStats] = useState({ speaking: 0, vocab: 0, listening: 0 });
+
+            const q = questions[currentIndex];
+
+            const updateStats = (isCorrect, type) => {
+                if(!isCorrect) return;
+                setStats(prev => {
+                    const next = {...prev};
+                    if (type === 'speaking') next.speaking += 1;
+                    if (type === 'audio-choice') next.listening += 1;
+                    if (type === 'image-choice' || type === 'sentence-builder') next.vocab += 1;
+                    return next;
+                });
+            }
+
+            const handleAnswer = (userAnswer) => {
+                if (feedback) return; // Prevent double click
+
+                const isCorrect = userAnswer === q.answer;
+                
+                if (isCorrect) {
+                    setScore(s => s + 10);
+                    setFeedback({ isCorrect: true, msg: '🎉 Excellent!' });
+                    speak('Excellent!');
+                    updateStats(true, q.type);
+                } else {
+                    setFeedback({ isCorrect: false, msg: '❌ Try again!' });
+                    speak('Try again!');
+                }
+            };
+
+            const nextQuestion = () => {
+                setFeedback(null);
+                if (currentIndex < questions.length - 1) {
+                    setCurrentIndex(prev => prev + 1);
+                } else {
+                    onComplete({ score, total: questions.length * 10, stats, totalQ: questions.length });
+                }
+            };
+
+            // Custom Renders based on Question Type
+
+            const renderImageChoice = () => (
+                <div className="flex flex-col items-center w-full">
+                    <div className="text-8xl mb-8 bg-white dark:bg-slate-700 p-8 rounded-3xl shadow-inner border-4 border-gray-100 dark:border-slate-600 animate-pop-in">
+                        {q.image}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                        {q.options.map((opt, i) => (
+                            <Button 
+                                key={i} 
+                                variant="white" 
+                                className="text-2xl py-6"
+                                onClick={() => handleAnswer(opt)}
+                                disabled={!!feedback}
+                            >
+                                {opt}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            const renderAudioChoice = () => (
+                <div className="flex flex-col items-center w-full">
+                    <div className="mb-8 p-8 animate-float cursor-pointer" onClick={() => speak(q.audio)}>
+                        <div className="w-32 h-32 bg-blue-500 rounded-full flex items-center justify-center shadow-xl border-4 border-white text-6xl text-white transition-transform transform hover:scale-110 active:scale-95">
+                            🔊
+                        </div>
+                        <p className="text-center mt-4 font-bold text-gray-500 bg-white px-4 py-1 rounded-full shadow-sm">Click to listen</p>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 w-full">
+                        {q.options.map((opt, i) => (
+                            <button 
+                                key={i} 
+                                className="text-6xl bg-white dark:bg-slate-700 p-6 rounded-3xl shadow hover:bg-gray-50 transition-colors border-2 border-gray-100 disabled:opacity-50 btn-press"
+                                onClick={() => handleAnswer(opt)}
+                                disabled={!!feedback}
+                            >
+                                {opt}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            // SỬA LỖI PHẦN TRÒ CHƠI SẮP XẾP CÂU 
+            const SentenceBuilder = () => {
+                const [selectedWords, setSelectedWords] = useState([]);
+
+                const selectWord = (index) => {
+                    if (feedback) return;
+                    setSelectedWords([...selectedWords, index]);
+                };
+
+                const removeWord = (indexToRemove) => {
+                    if (feedback) return;
+                    setSelectedWords(selectedWords.filter((_, i) => i !== indexToRemove));
+                };
+
+                const checkSentence = () => {
+                    const built = selectedWords.map(i => q.words[i]).join(' ');
+                    
+                    // SỬA LỖI: Kiểm tra chuỗi học sinh ghép cộng thêm dấu chấm có khớp đáp án không
+                    // Hoặc so sánh chuỗi đã xóa dấu chấm để nới lỏng điều kiện chấm điểm
+                    if (built === q.answer || built + "." === q.answer || built === q.answer.replace('.', '')) {
+                        handleAnswer(q.answer); // Báo lên hệ thống là đáp án chính xác tuyệt đối
+                    } else {
+                        handleAnswer(built); // Báo sai
+                    }
+                };
+
+                return (
+                    <div className="flex flex-col items-center w-full">
+                        <div className="text-7xl mb-4">{q.image}</div>
+                        
+                        {/* Answer Box */}
+                        <div className="w-full min-h-[80px] bg-white dark:bg-slate-700 rounded-2xl border-4 border-dashed border-gray-300 dark:border-gray-500 mb-6 p-4 flex flex-wrap gap-2 items-center justify-center shadow-inner">
+                            {selectedWords.length === 0 && <span className="text-gray-400 italic">Nhấp vào từ bên dưới để tạo câu...</span>}
+                            {selectedWords.map((wordIndex, idx) => (
+                                <div 
+                                    key={idx} 
+                                    onClick={() => removeWord(idx)}
+                                    className="bg-blue-100 text-primary px-4 py-2 rounded-xl text-xl font-bold cursor-pointer hover:bg-rose-100 hover:text-rose-600 transition-colors shadow-sm"
+                                >
+                                    {q.words[wordIndex]}
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Word Bank */}
+                        <div className="flex flex-wrap gap-3 justify-center mb-8">
+                            {q.words.map((word, i) => {
+                                // Sửa logic kiểm tra từ đã chọn
+                                const isAvailable = !selectedWords.includes(i);
+                                
+                                return (
+                                    <button
+                                        key={i}
+                                        onClick={() => selectWord(i)}
+                                        disabled={!isAvailable || !!feedback}
+                                        className={`px-4 py-2 rounded-xl text-xl font-bold transition-all ${
+                                            isAvailable && !feedback
+                                                ? 'bg-white shadow-[0_4px_0_0_#cbd5e1] active:translate-y-1 active:shadow-none cursor-pointer border border-gray-200 text-gray-800'
+                                                : 'bg-gray-100 text-gray-300 shadow-none opacity-30 cursor-not-allowed border border-gray-100'
+                                        }`}
+                                    >
+                                        {word}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {selectedWords.length === q.words.length && !feedback && (
+                            <Button variant="secondary" onClick={checkSentence} className="px-12 animate-pop-in text-2xl">Check</Button>
+                        )}
+                    </div>
+                );
+            };
+
+            const renderSpeaking = () => {
+                const handleSpeakTest = () => {
+                    if (feedback) return;
+                    listen((transcript) => {
+                        const cleanExpected = q.answer.toLowerCase().replace(/[^a-z0-9 ]/g, '');
+                        const cleanTranscript = transcript.toLowerCase().replace(/[^a-z0-9 ]/g, '');
+                        
+                        if (cleanTranscript.includes(cleanExpected) || cleanExpected.includes(cleanTranscript) && cleanTranscript.length > 5) {
+                            handleAnswer(q.answer); // Hack to pass exact string
+                        } else {
+                            handleAnswer(transcript); // Will fail
+                        }
+                    });
+                };
+
+                return (
+                    <div className="flex flex-col items-center w-full">
+                        <div className="text-8xl mb-6 bg-white dark:bg-slate-700 p-6 rounded-full shadow-inner animate-float">{q.image}</div>
+                        <h3 className="text-3xl font-baloo text-primary dark:text-white mb-8">{q.question}</h3>
+                        
+                        <Button 
+                            variant={isListening ? "accent" : "primary"} 
+                            icon="🎤" 
+                            className={`w-48 h-48 rounded-full text-3xl flex-col gap-4 ${isListening ? 'animate-pulse scale-105' : ''}`}
+                            onClick={handleSpeakTest}
+                            disabled={!!feedback}
+                        >
+                            {isListening ? "Listening..." : "Tap to Speak"}
+                        </Button>
+                        <p className="mt-4 text-gray-500 font-bold bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-100">Hãy nói: "{q.answer}"</p>
+                    </div>
+                );
+            };
+
+            // Progress Bar
+            const progress = ((currentIndex) / questions.length) * 100;
+
+            return (
+                <div className="flex flex-col min-h-screen p-4 md:p-8 bg-bglight dark:bg-darkbg">
+                    {/* Header bar */}
+                    <div className="flex justify-between items-center mb-6 bg-white dark:bg-darkcard p-4 rounded-2xl shadow-sm border border-blue-50">
+                        <Button variant="ghost" icon="❌" onClick={onBack}>Thoát</Button>
+                        
+                        <div className="flex-1 mx-8 flex flex-col gap-2">
+                            <div className="flex justify-between text-sm font-bold text-gray-500">
+                                <span>Question {currentIndex + 1}/{questions.length}</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden shadow-inner">
+                                <div className="bg-green-400 h-full transition-all duration-500" style={{ width: `${progress}%` }}></div>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 bg-yellow-100 text-yellow-700 px-4 py-2 rounded-xl font-bold text-xl border border-yellow-200 shadow-sm">
+                            ⭐ {score}
+                        </div>
+                    </div>
+
+                    {/* Question Container */}
+                    <div className="flex-1 flex flex-col items-center justify-center max-w-4xl mx-auto w-full relative">
+                        {/* Robot Prompter */}
+                        <div className="absolute -top-10 md:-left-20 bg-white dark:bg-slate-700 px-6 py-3 rounded-3xl shadow-lg border-2 border-blue-200 flex items-center gap-3 z-10 animate-wiggle">
+                            <span className="text-3xl">🤖</span>
+                            <span className="font-baloo text-xl text-primary dark:text-white font-bold">{q.question}</span>
+                            <button onClick={() => speak(q.question)} className="text-gray-400 hover:text-primary transition-colors bg-blue-50 p-2 rounded-full">🔊</button>
+                        </div>
+
+                        <div className="bg-blue-50 dark:bg-slate-800 w-full rounded-3xl p-8 md:p-12 shadow-xl border-4 border-white dark:border-slate-700 flex flex-col items-center mt-8 relative overflow-hidden">
+                            
+                            {q.type === 'image-choice' && renderImageChoice()}
+                            {q.type === 'audio-choice' && renderAudioChoice()}
+                            {q.type === 'sentence-builder' && <SentenceBuilder />}
+                            {q.type === 'speaking' && renderSpeaking()}
+                            
+                        </div>
+                    </div>
+
+                    {/* Feedback Modal (Bottom Sheet) */}
+                    {feedback && (
+                        <div className={`fixed bottom-0 left-0 right-0 p-6 md:p-8 rounded-t-3xl shadow-[0_-20px_40px_rgba(0,0,0,0.15)] transition-transform transform translate-y-0 z-50 flex flex-col md:flex-row items-center justify-between gap-6
+                            ${feedback.isCorrect ? 'bg-green-100 dark:bg-green-900 border-t-8 border-green-500' : 'bg-rose-100 dark:bg-rose-900 border-t-8 border-rose-500'}`}
+                        >
+                            <div className="flex-1 text-center md:text-left">
+                                <h2 className={`text-4xl font-baloo font-bold mb-2 flex items-center justify-center md:justify-start gap-2
+                                    ${feedback.isCorrect ? 'text-green-700 dark:text-green-300' : 'text-rose-700 dark:text-rose-300'}`}
+                                >
+                                    {feedback.isCorrect ? '⭐' : '❌'} {feedback.msg}
+                                </h2>
+                                <div className="bg-white/60 dark:bg-black/20 p-4 rounded-2xl inline-block text-left shadow-sm">
+                                    <p className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-1 flex items-center gap-2">
+                                        Answer: <span className="text-primary dark:text-blue-300 text-2xl font-baloo">{q.answer}</span>
+                                        <button onClick={() => speak(q.answer)} className="ml-2 text-sm text-primary hover:bg-blue-200 bg-blue-100 p-2 rounded-full transition-colors">🔊 Nghe lại</button>
+                                    </p>
+                                    <p className="text-md text-gray-700 dark:text-gray-300 italic font-medium">EN: {q.explanationEN}</p>
+                                    <p className="text-md text-gray-700 dark:text-gray-300 italic font-medium">VN: {q.explanationVN}</p>
+                                </div>
+                            </div>
+                            <Button 
+                                variant={feedback.isCorrect ? "primary" : "accent"}
+                                onClick={nextQuestion}
+                                className="text-2xl px-12 py-4 w-full md:w-auto shadow-xl"
+                            >
+                                {currentIndex < questions.length - 1 ? 'NEXT ➡️' : 'FINISH 🏁'}
+                            </Button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // --- RESULT SCREEN ---
+        
+        const ResultScreen = ({ resultData, onNavigate }) => {
+            const { score, total, stats, totalQ } = resultData;
+            const percentage = (score / total) * 100;
+            const { speak } = useSpeech();
+
+            useEffect(() => {
+                if (percentage >= 80) speak("Congratulations! You are an Action Genius!");
+                else speak("Good job! Keep practicing!");
+            }, []);
+
+            const getStars = (val, max) => {
+                // Heuristic for stars based on counts (max depends on game mix)
+                const ratio = max === 0 ? 0 : val / max;
+                if(ratio > 0.8) return '★★★★★';
+                if(ratio > 0.6) return '★★★★☆';
+                if(ratio > 0.4) return '★★★☆☆';
+                if(ratio > 0) return '★★☆☆☆';
+                return '☆☆☆☆☆';
+            };
+
+            return (
+                <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-bglight dark:bg-darkbg animate-pop-in">
+                    <div className="bg-white dark:bg-darkcard p-8 md:p-12 rounded-[3rem] shadow-2xl max-w-2xl w-full text-center border-8 border-yellow-300 relative overflow-hidden">
+                        
+                        {/* Confetti effect fake */}
+                        <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-30 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxjaXJjbGUgY3g9IjEwJSIgY3k9IjEwJSIgcj0iNSIgZmlsbD0icmVkIi8+PGNpcmNsZSBjeD0iOTAlIiBjeT0iMjAlIiByPSI1IiBmaWxsPSJibHVlIi8+PGNpcmNsZSBjeD0iNTAlIiBjeT0iOTAlIiByPSI4IiBmaWxsPSJ5ZWxsb3ciLz48Y2lyY2xlIGN4PSI4MCUiIGN5PSI4MCUiIHI9IjYiIGZpbGw9ImdyZWVuIi8+PC9zdmc+')]"></div>
+
+                        <span className="text-6xl block mb-4 animate-bounce-slow">🎉</span>
+                        <h1 className="text-4xl md:text-5xl font-baloo font-extrabold text-primary dark:text-white mb-2 uppercase tracking-wide">
+                            {percentage >= 80 ? 'CONGRATULATIONS!' : 'WELL DONE!'}
+                        </h1>
+                        <h2 className="text-2xl font-quicksand font-bold text-accent mb-8">YOU ARE AN ACTION GENIUS 🪁</h2>
+
+                        <div className="flex justify-center items-center gap-4 mb-8 relative z-10">
+                            <div className="bg-yellow-100 p-6 rounded-full border-4 border-yellow-400 shadow-lg">
+                                <span className="text-5xl font-black text-yellow-600 block">{score}</span>
+                                <span className="text-sm font-bold text-yellow-700 uppercase">Total Score</span>
+                            </div>
+                        </div>
+
+                        <div className="bg-gray-50 dark:bg-slate-800 rounded-3xl p-6 mb-8 text-left space-y-4 shadow-inner relative z-10">
+                            <h3 className="font-baloo font-bold text-xl text-center text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4">Skill Report</h3>
+                            
+                            <div className="flex justify-between items-center bg-white dark:bg-slate-700 p-3 rounded-xl shadow-sm">
+                                <span className="font-bold text-lg text-primary dark:text-white flex items-center gap-2">📚 Vocabulary</span>
+                                <span className="text-yellow-400 text-xl tracking-widest drop-shadow-sm">{getStars(stats.vocab, totalQ * 0.4)}</span>
+                            </div>
+                            <div className="flex justify-between items-center bg-white dark:bg-slate-700 p-3 rounded-xl shadow-sm">
+                                <span className="font-bold text-lg text-primary dark:text-white flex items-center gap-2">🎧 Listening</span>
+                                <span className="text-yellow-400 text-xl tracking-widest drop-shadow-sm">{getStars(stats.listening, totalQ * 0.3)}</span>
+                            </div>
+                            <div className="flex justify-between items-center bg-white dark:bg-slate-700 p-3 rounded-xl shadow-sm">
+                                <span className="font-bold text-lg text-primary dark:text-white flex items-center gap-2">🎤 Speaking</span>
+                                <span className="text-yellow-400 text-xl tracking-widest drop-shadow-sm">{getStars(stats.speaking, totalQ * 0.3)}</span>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col md:flex-row justify-center gap-4 relative z-10">
+                            <Button variant="secondary" icon="🔁" onClick={() => onNavigate('GAME_MENU')} className="w-full md:w-auto">Play Again</Button>
+                            <Button variant="primary" icon="🏠" onClick={() => onNavigate('HOME')} className="w-full md:w-auto">Home</Button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- MAIN APP CONTAINER ---
+        
+        const App = () => {
+            const [currentScreen, setCurrentScreen] = useState('HOME');
+            const [resultData, setResultData] = useState(null);
+
+            // Handle navigation logic
+            const navigate = (screen, data = null) => {
+                if (data) setResultData(data);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setCurrentScreen(screen);
+            };
+
+            return (
+                <div className="min-h-screen park-bg relative">
+                    {/* Decorative Background Elements */}
+                    <div className="fixed top-10 left-10 text-6xl opacity-50 animate-float" style={{animationDelay: '0s'}}>☁️</div>
+                    <div className="fixed top-20 right-20 text-6xl opacity-50 animate-float" style={{animationDelay: '1s'}}>☁️</div>
+                    <div className="fixed top-5 right-10 text-7xl opacity-80 animate-spin-slow">☀️</div>
+                    <div className="fixed bottom-0 left-0 text-9xl opacity-20 transform -scale-x-100">🌳</div>
+                    <div className="fixed bottom-0 right-0 text-9xl opacity-20">🌳</div>
+
+                    {/* Routing */}
+                    <div className="relative z-10">
+                        {currentScreen === 'HOME' && <HomeScreen onNavigate={navigate} />}
+                        {currentScreen === 'SUMMARY' && <SummaryScreen onNavigate={navigate} />}
+                        {currentScreen === 'FLASHCARDS' && <FlashcardScreen onNavigate={navigate} />}
+                        {currentScreen === 'GAME_MENU' && <GameMenuScreen onNavigate={navigate} />}
+                        
+                        {currentScreen.startsWith('GAME_') && currentScreen !== 'GAME_MENU' && (
+                            <QuizEngine 
+                                gameId={parseInt(currentScreen.split('_')[1])}
+                                onBack={() => navigate('GAME_MENU')}
+                                onComplete={(data) => navigate('RESULT', data)}
+                            />
+                        )}
+
+                        {currentScreen === 'RESULT' && <ResultScreen resultData={resultData} onNavigate={navigate} />}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
